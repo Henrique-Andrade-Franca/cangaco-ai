@@ -17,3 +17,8 @@
 - Criada navegação lateral entre quatro páginas.
 - Implementada página inicial.
 - Criadas páginas provisórias para assistente, base de conhecimento e componentes.
+
+### Identidade visual
+- Adicionado o logotipo oficial do Cangaço no Espaço.
+- Criada folha de estilos CSS personalizada.
+- Aplicada paleta visual baseada na identidade do projeto.

@@ -1,0 +1,39 @@
+
+/* Identidade visual Cangaço AI */
+
+:root {
+    --primary-color: #42236F;
+    --background-color: #17151B;
+    --secondary-background: #24212A;
+    --text-color: #FFFFFF;
+}
+
+/* Fundo principal */
+.stApp {
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+/* Barra lateral */
+[data-testid="stSidebar"] {
+    background-color: var(--secondary-background);
+}
+
+/* Botões */
+.stButton > button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+}
+
+.stButton > button:hover {
+    background-color: #59358A;
+    color: white;
+    border: none;
+}
+
+/* Divisores */
+hr {
+    border-color: #494250;
+}

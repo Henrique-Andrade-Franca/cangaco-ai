@@ -11,3 +11,9 @@
 - Validação inicial de arquivos PDF e tamanho máximo de 50 MB.
 - Dependências iniciais de execução e desenvolvimento.
 - Ambiente virtual Python 3.12.
+
+### Interface
+- Implementada interface inicial com Streamlit.
+- Criada navegação lateral entre quatro páginas.
+- Implementada página inicial.
+- Criadas páginas provisórias para assistente, base de conhecimento e componentes.

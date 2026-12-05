@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# IDE settings
+.idea/
+.vscode/
+
+# Environment variables
+.env.*
+!.env.example
+
+# Local application data
+data/*
+!data/.gitkeep
+
+# Local databases and vector indexes
+*.sqlite
+*.sqlite3
+*.db
+chroma/
+chroma_db/
+vectorstore/

@@ -17,6 +17,9 @@ com separação de responsabilidades.
     preservando a numeração das páginas.
   - `chunking.py`: divisão dos textos extraídos em blocos
     menores, com sobreposição configurável.
+  - `embeddings.py`: geração de embeddings multilíngues
+    para consultas e trechos documentais, utilizando o
+    modelo `intfloat/multilingual-e5-small`.
 - `documents/`: gerenciamento de documentos.
 - `components/`: gerenciamento de componentes eletrônicos.
 - `database/`: persistência de dados.

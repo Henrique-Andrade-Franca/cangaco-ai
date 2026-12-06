@@ -37,3 +37,11 @@
 - Criados nove testes automatizados para extração e divisão de textos.
 - Configurado o `pytest.ini` para descoberta dos módulos do projeto.
 - Corrigida a organização de imports identificada pelo Ruff.
+
+### Embeddings multilíngues
+- Adicionada a dependência Sentence Transformers.
+- Implementado serviço de embeddings com `intfloat/multilingual-e5-small`.
+- Adicionados os prefixos `query:` e `passage:` exigidos pelo modelo.
+- Implementada geração de vetores normalizados de 384 dimensões com execução em CPU.
+- Adicionados sete testes unitários para o serviço de embeddings.
+- Validada inicialmente a recuperação cruzada entre português e inglês em exemplos controlados com o modelo real.

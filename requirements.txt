@@ -2,3 +2,4 @@
 streamlit>=1.68.0
 pydantic-settings>=2.16.0
 pymupdf>=1.28.2
+sentence-transformers>=5.0.0

@@ -3,7 +3,6 @@ from pathlib import Path
 
 from core.exceptions import CangacoAIError
 
-
 ALLOWED_DOCUMENT_EXTENSIONS = {".pdf"}
 MAX_UPLOAD_SIZE_MB = 50
 

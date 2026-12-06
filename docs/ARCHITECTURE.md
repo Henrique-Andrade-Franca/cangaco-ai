@@ -13,6 +13,10 @@ com separação de responsabilidades.
 - `frontend/`: interface da aplicação.
 - `ai/`: integração com modelos de IA.
 - `rag/`: processamento e recuperação de documentos.
+  - `extraction.py`: extração de texto de documentos PDF,
+    preservando a numeração das páginas.
+  - `chunking.py`: divisão dos textos extraídos em blocos
+    menores, com sobreposição configurável.
 - `documents/`: gerenciamento de documentos.
 - `components/`: gerenciamento de componentes eletrônicos.
 - `database/`: persistência de dados.

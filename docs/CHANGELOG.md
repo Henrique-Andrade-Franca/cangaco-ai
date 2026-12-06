@@ -28,3 +28,12 @@
 - Criado componente reutilizável de cartão informativo.
 - Integrados os componentes à página inicial.
 - Padronizados os cabeçalhos das quatro páginas.
+
+### Base de conhecimento — processamento inicial
+- Adicionada a dependência PyMuPDF para leitura de PDFs.
+- Implementada a extração de texto de arquivos PDF, preservando a numeração das páginas.
+- Implementada a divisão dos textos em chunks com sobreposição configurável.
+- Adicionadas validações de formato, tamanho e parâmetros de chunking.
+- Criados nove testes automatizados para extração e divisão de textos.
+- Configurado o `pytest.ini` para descoberta dos módulos do projeto.
+- Corrigida a organização de imports identificada pelo Ruff.

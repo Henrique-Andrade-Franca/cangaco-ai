@@ -1,7 +1,12 @@
-
+from frontend.components import render_page_header
 import streamlit as st
 
 
 def render() -> None:
-    st.title("Assistente de IA")
+    render_page_header(
+        title="Assistente de IA",
+        description="Assistente técnico do projeto Cangaço no Espaço.",
+        icon="🤖",
+    )
+
     st.info("O assistente técnico será implementado em uma etapa futura.")

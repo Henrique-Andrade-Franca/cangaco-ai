@@ -1,39 +1,47 @@
 
 import streamlit as st
 
+from frontend.components import (
+    render_info_card,
+    render_page_header,
+)
+
 
 def render() -> None:
-    st.title("Cangaço AI")
-    st.subheader("Assistente técnico do projeto Cangaço no Espaço")
+    render_page_header(
+        title="Cangaço AI",
+        description="Assistente técnico do projeto Cangaço no Espaço.",
+        icon="🚀",
+    )
 
-    st.write(
+    st.markdown(
         """
-        Plataforma de apoio à pesquisa, consulta técnica e desenvolvimento
-        de projetos educacionais em eletrônica.
+        Bem-vindo à plataforma de apoio à pesquisa, consulta técnica
+        e desenvolvimento de projetos educacionais em eletrônica.
         """
     )
 
-    st.divider()
-
-    st.markdown("### Bem-vindo!")
-
-    st.write(
-        """
-        Utilize a navegação lateral para acessar as funcionalidades
-        da plataforma.
-        """
-    )
+    st.subheader("Áreas da plataforma")
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.markdown("#### Assistente")
-        st.write("Interaja com o assistente técnico de IA.")
+        render_info_card(
+            title="Assistente de IA",
+            description="Interaja com o assistente técnico.",
+            icon="🤖",
+        )
 
     with col2:
-        st.markdown("#### Base de conhecimento")
-        st.write("Consulte documentos técnicos e datasheets.")
+        render_info_card(
+            title="Base de conhecimento",
+            description="Consulte documentos técnicos e datasheets.",
+            icon="📚",
+        )
 
     with col3:
-        st.markdown("#### Componentes")
-        st.write("Pesquise e consulte informações sobre componentes.")
+        render_info_card(
+            title="Componentes",
+            description="Pesquise informações sobre componentes eletrônicos.",
+            icon="🔧",
+        )

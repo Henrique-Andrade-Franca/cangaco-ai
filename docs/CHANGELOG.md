@@ -22,3 +22,9 @@
 - Adicionado o logotipo oficial do Cangaço no Espaço.
 - Criada folha de estilos CSS personalizada.
 - Aplicada paleta visual baseada na identidade do projeto.
+
+### Componentes visuais
+- Criado componente reutilizável de cabeçalho.
+- Criado componente reutilizável de cartão informativo.
+- Integrados os componentes à página inicial.
+- Padronizados os cabeçalhos das quatro páginas.

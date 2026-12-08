@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pymupdf
 
-from core.exceptions import DocumentProcessingError
+from core.exceptions import DocumentProcessingError, RetrievalError
 from core.security import validate_document
 from database.document_persistence import DocumentPersistenceService
 from database.models import ChunkRecord, DocumentRecord
@@ -197,6 +197,84 @@ class DocumentService:
                         f"Reconstrução: {rebuild_exc}"
                     ),
                 )
+
+    def list_documents(self) -> list[DocumentRecord]:
+        """Retorna todos os documentos cadastrados."""
+
+        return self.document_repository.list_all()
+
+    def _synchronize_index(self) -> None:
+        """Garante que o índice FAISS esteja sincronizado com o SQLite."""
+
+        self.vector_index.load_or_rebuild(
+            self.chunk_repository.list_all()
+        )
+        self._index_initialized = True
+
+    def delete_document(self, document_id: str) -> bool:
+        """Remove um documento e seus vetores associados com segurança."""
+
+        if not document_id.strip():
+            raise ValueError("O ID do documento não pode estar vazio.")
+
+        document = self.document_repository.get_by_id(document_id)
+
+        if document is None:
+            return False
+
+        # Garante que o FAISS esteja sincronizado antes da exclusão.
+        if not self._index_initialized:
+            self._synchronize_index()
+
+        chunks = self.chunk_repository.get_by_document(document_id)
+        chunk_ids = [
+            chunk.id
+            for chunk in chunks
+            if chunk.id is not None
+        ]
+
+        if len(chunk_ids) != len(chunks):
+            raise RetrievalError(
+                "Um ou mais chunks não possuem IDs válidos."
+            )
+
+        # Remove primeiro os vetores do FAISS.
+        removed_count = self.vector_index.remove_chunks(chunk_ids)
+
+        if removed_count != len(chunk_ids):
+            # A diferença indica inconsistência entre SQLite e FAISS.
+            # Reconstrói o índice antes de interromper a exclusão.
+            self._synchronize_index()
+
+            raise RetrievalError(
+                "A quantidade de vetores removidos do FAISS "
+                "não corresponde à quantidade de chunks do documento."
+            )
+
+        try:
+            deleted = self.document_repository.delete(document_id)
+
+            if not deleted:
+                # O documento não foi removido: restaura a representação
+                # vetorial a partir dos registros ainda existentes.
+                self._synchronize_index()
+                return False
+
+        except Exception:
+            # A exclusão no SQLite falhou. Como o SQLite é a fonte
+            # persistente de verdade, reconstruímos o FAISS a partir dele.
+            try:
+                self._synchronize_index()
+            except Exception:
+                self._index_initialized = False
+                logger.exception(
+                    "Falha ao restaurar o índice FAISS após "
+                    "erro na exclusão do documento."
+                )
+
+            raise
+
+        return True
 
     def ingest(self, file_path: Path) -> IngestionResult:
         """Valida, processa, persiste e indexa um documento PDF."""

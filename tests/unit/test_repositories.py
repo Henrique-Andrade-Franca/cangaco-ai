@@ -108,6 +108,63 @@ def test_create_and_retrieve_chunks(repositories, document):
     assert retrieved[0].embedding == pytest.approx([0.1, 0.2, 0.3])
 
 
+def test_get_chunks_by_ids(repositories, document):
+    _, chunk_repository = repositories
+
+    ids = chunk_repository.add_many([
+        create_chunk(document.id, 0),
+        create_chunk(document.id, 1),
+        create_chunk(document.id, 2),
+    ])
+
+    retrieved = chunk_repository.get_by_ids([ids[0], ids[2]])
+
+    assert len(retrieved) == 2
+    assert {chunk.id for chunk in retrieved} == {ids[0], ids[2]}
+
+
+def test_get_chunks_by_ids_ignores_nonexistent_ids(
+    repositories,
+    document,
+):
+    _, chunk_repository = repositories
+
+    ids = chunk_repository.add_many([
+        create_chunk(document.id, 0),
+        create_chunk(document.id, 1),
+    ])
+
+    retrieved = chunk_repository.get_by_ids([ids[0], 999999])
+
+    assert len(retrieved) == 1
+    assert retrieved[0].id == ids[0]
+
+
+def test_get_chunks_by_ids_preserves_metadata(
+    repositories,
+    document,
+):
+    _, chunk_repository = repositories
+
+    ids = chunk_repository.add_many([
+        create_chunk(document.id, 0),
+    ])
+
+    retrieved = chunk_repository.get_by_ids(ids)
+
+    assert retrieved[0].document_id == document.id
+    assert retrieved[0].page_number == 1
+    assert retrieved[0].chunk_index == 0
+    assert retrieved[0].text == "Texto do chunk 0"
+    assert retrieved[0].embedding == pytest.approx([0.1, 0.2, 0.3])
+
+
+def test_get_chunks_by_empty_ids(repositories):
+    _, chunk_repository = repositories
+
+    assert chunk_repository.get_by_ids([]) == []
+
+
 def test_list_all_chunks(repositories, document):
     _, chunk_repository = repositories
 

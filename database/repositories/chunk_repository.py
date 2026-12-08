@@ -129,6 +129,39 @@ class ChunkRepository:
             for row in rows
         ]
 
+    def get_by_ids(self, chunk_ids: list[int]) -> list[ChunkRecord]:
+        """Recupera chunks pelos IDs informados."""
+        if not chunk_ids:
+            return []
+
+        placeholders = ", ".join("?" for _ in chunk_ids)
+
+        with self.db.connection() as connection:
+            rows = connection.execute(
+                f"""
+                SELECT * FROM chunks
+                WHERE id IN ({placeholders})
+                """,
+                chunk_ids,
+            ).fetchall()
+
+        return [
+            ChunkRecord(
+                id=row["id"],
+                document_id=row["document_id"],
+                page_number=row["page_number"],
+                chunk_index=row["chunk_index"],
+                text=row["text"],
+                embedding=self._deserialize_embedding(
+                    row["embedding"],
+                    row["embedding_dimension"],
+                ),
+                embedding_dimension=row["embedding_dimension"],
+                created_at=row["created_at"],
+            )
+            for row in rows
+        ]
+
     def list_all(self) -> list[ChunkRecord]:
         with self.db.connection() as connection:
             rows = connection.execute(

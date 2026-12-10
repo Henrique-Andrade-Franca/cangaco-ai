@@ -198,6 +198,12 @@ class DocumentService:
                     ),
                 )
 
+    def initialize_index(self) -> None:
+        """Inicializa o índice FAISS caso ainda não esteja sincronizado."""
+
+        if not self._index_initialized:
+            self._synchronize_index()
+
     def list_documents(self) -> list[DocumentRecord]:
         """Retorna todos os documentos cadastrados."""
 

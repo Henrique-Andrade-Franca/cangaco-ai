@@ -1,4 +1,3 @@
-
 from dataclasses import dataclass
 
 from ai.llm_service import LLMService
@@ -29,6 +28,8 @@ class RAGResponse:
 
 class RAGPipeline:
     """Coordena a recuperação documental e a geração de respostas."""
+
+    MAX_CONVERSATION_HISTORY_MESSAGES = 10
 
     SYSTEM_PROMPT = """
 Você é o assistente técnico do projeto Cangaço AI.
@@ -72,10 +73,37 @@ Regras:
         self.llm_service = llm_service
         self.document_repository = document_repository
 
+    @staticmethod
+    def _format_conversation_history(
+        conversation_history: list[dict[str, str]],
+    ) -> str:
+        """Formata o histórico conversacional para inclusão no prompt."""
+
+        if not conversation_history:
+            return "Nenhum histórico conversacional disponível."
+
+        history_sections = []
+
+        for message in conversation_history:
+            role = message["role"]
+            content = message["content"]
+
+            if role == "user":
+                speaker = "Usuário"
+            elif role == "assistant":
+                speaker = "Assistente"
+            else:
+                continue
+
+            history_sections.append(f"{speaker}: {content}")
+
+        return "\n\n".join(history_sections)
+
     def query(
-        self,
-        question: str,
-        top_k: int = 5,
+            self,
+            question: str,
+            top_k: int = 5,
+            conversation_history: list[dict[str, str]] | None = None,
     ) -> RAGResponse:
         """Recupera documentos e gera uma resposta fundamentada."""
 
@@ -84,6 +112,25 @@ Regras:
 
         if top_k <= 0:
             raise ValueError("top_k deve ser positivo.")
+
+        if conversation_history is None:
+            conversation_history = []
+
+        if not isinstance(conversation_history, list):
+            raise TypeError("O histórico conversacional deve ser uma lista.")
+
+        for message in conversation_history:
+            if (
+                    not isinstance(message, dict)
+                    or message.get("role") not in {"user", "assistant"}
+                    or not isinstance(message.get("content"), str)
+                    or not message["content"].strip()
+            ):
+                raise ValueError("O histórico conversacional é inválido.")
+
+        conversation_history = conversation_history[
+            -self.MAX_CONVERSATION_HISTORY_MESSAGES:
+        ]
 
         retrieval_results = self.retrieval_service.retrieve(
             query=question.strip(),
@@ -139,21 +186,33 @@ Regras:
 
         context = "\n\n---\n\n".join(context_sections)
 
+        history = self._format_conversation_history(
+            conversation_history
+        )
+
         prompt = f"""
-Responda à pergunta utilizando o contexto documental abaixo.
+        Utilize o histórico conversacional para compreender o contexto
+        e a continuidade da pergunta atual.
 
-Se as informações disponíveis não forem suficientes, deixe isso
-explícito. Não complete lacunas com informações inventadas.
+        O histórico serve exclusivamente para contextualização.
+        Priorize as informações presentes no contexto documental
+        ao formular respostas técnicas.
 
-PERGUNTA:
-{question.strip()}
+        HISTÓRICO CONVERSACIONAL:
+        {history}
 
-CONTEXTO DOCUMENTAL:
-{context}
+        PERGUNTA ATUAL:
+        {question.strip()}
 
-Apresente as referências no formato [1], [2], etc., conforme
-os identificadores dos trechos fornecidos.
-"""
+        CONTEXTO DOCUMENTAL:
+        {context}
+
+        Se as informações documentais não forem suficientes, deixe isso
+        explícito. Não complete lacunas com informações inventadas.
+
+        Apresente as referências no formato [1], [2], etc., conforme
+        os identificadores dos trechos fornecidos.
+        """
 
         answer = self.llm_service.generate(
             prompt=prompt,

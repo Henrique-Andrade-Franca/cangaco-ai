@@ -1,4 +1,3 @@
-
 from unittest.mock import Mock
 
 import pytest
@@ -227,3 +226,193 @@ def test_missing_document_uses_fallback_filename(dependencies):
     assert response.sources[0].filename == (
         "Documento não encontrado (doc-inexistente)"
     )
+
+
+def test_format_conversation_history():
+    history = [
+        {"role": "user", "content": "Qual é a função do componente?"},
+        {"role": "assistant", "content": "Ele controla o processamento."},
+        {"role": "user", "content": "Pode explicar melhor?"},
+    ]
+
+    formatted = RAGPipeline._format_conversation_history(history)
+
+    assert "Usuário: Qual é a função do componente?" in formatted
+    assert "Assistente: Ele controla o processamento." in formatted
+    assert "Usuário: Pode explicar melhor?" in formatted
+
+
+def test_format_empty_conversation_history():
+    formatted = RAGPipeline._format_conversation_history([])
+
+    assert formatted == "Nenhum histórico conversacional disponível."
+
+
+def test_query_includes_conversation_history_in_prompt(dependencies):
+    pipeline = dependencies["pipeline"]
+    retrieval_service = dependencies["retrieval_service"]
+    document_repository = dependencies["document_repository"]
+    llm_service = dependencies["llm_service"]
+
+    chunk = create_chunk(
+        1,
+        "doc-1",
+        1,
+        0,
+        "O componente possui comunicação serial.",
+    )
+
+    retrieval_service.retrieve.return_value = [
+        Mock(chunk=chunk, score=0.90)
+    ]
+    document_repository.get_by_id.return_value = create_document(
+        "doc-1", "manual.pdf"
+    )
+    llm_service.generate.return_value = "Resposta de teste."
+
+    history = [
+        {"role": "user", "content": "Estou estudando comunicação serial."},
+        {"role": "assistant", "content": "Podemos estudar esse assunto."},
+    ]
+
+    pipeline.query(
+        "Quais são as características?",
+        conversation_history=history,
+    )
+
+    prompt = llm_service.generate.call_args.kwargs["prompt"]
+
+    assert "HISTÓRICO CONVERSACIONAL:" in prompt
+    assert "Usuário: Estou estudando comunicação serial." in prompt
+    assert "Assistente: Podemos estudar esse assunto." in prompt
+    assert "PERGUNTA ATUAL:" in prompt
+    assert "Quais são as características?" in prompt
+
+
+@pytest.mark.parametrize("history", [None, []])
+def test_query_accepts_empty_or_missing_history(dependencies, history):
+    pipeline = dependencies["pipeline"]
+    retrieval_service = dependencies["retrieval_service"]
+    document_repository = dependencies["document_repository"]
+    llm_service = dependencies["llm_service"]
+
+    chunk = create_chunk(1, "doc-1", 1, 0, "Trecho documental.")
+
+    retrieval_service.retrieve.return_value = [
+        Mock(chunk=chunk, score=0.90)
+    ]
+    document_repository.get_by_id.return_value = create_document(
+        "doc-1", "manual.pdf"
+    )
+    llm_service.generate.return_value = "Resposta de teste."
+
+    pipeline.query(
+        "Pergunta válida",
+        conversation_history=history,
+    )
+
+    prompt = llm_service.generate.call_args.kwargs["prompt"]
+
+    assert "Nenhum histórico conversacional disponível." in prompt
+
+
+def test_query_rejects_non_list_conversation_history(dependencies):
+    pipeline = dependencies["pipeline"]
+
+    with pytest.raises(TypeError, match="deve ser uma lista"):
+        pipeline.query(
+            "Pergunta válida",
+            conversation_history="histórico inválido",
+        )
+
+
+@pytest.mark.parametrize(
+    "history",
+    [
+        [{"role": "system", "content": "Mensagem inválida."}],
+        [{"role": "user", "content": ""}],
+        [{"role": "assistant", "content": "   "}],
+        [{"role": "user"}],
+        [{"content": "Mensagem sem papel."}],
+        ["mensagem inválida"],
+        [None],
+    ],
+)
+def test_query_rejects_invalid_conversation_history(dependencies, history):
+    pipeline = dependencies["pipeline"]
+
+    with pytest.raises(ValueError, match="histórico conversacional é inválido"):
+        pipeline.query(
+            "Pergunta válida",
+            conversation_history=history,
+        )
+
+
+def test_query_limits_conversation_history(dependencies):
+    pipeline = dependencies["pipeline"]
+    retrieval_service = dependencies["retrieval_service"]
+    document_repository = dependencies["document_repository"]
+    llm_service = dependencies["llm_service"]
+
+    chunk = create_chunk(1, "doc-1", 1, 0, "Trecho documental.")
+
+    retrieval_service.retrieve.return_value = [
+        Mock(chunk=chunk, score=0.90)
+    ]
+    document_repository.get_by_id.return_value = create_document(
+        "doc-1", "manual.pdf"
+    )
+    llm_service.generate.return_value = "Resposta de teste."
+
+    history = [
+        {"role": "user", "content": f"Mensagem {i}"}
+        for i in range(15)
+    ]
+
+    pipeline.query(
+        "Pergunta atual",
+        conversation_history=history,
+    )
+
+    prompt = llm_service.generate.call_args.kwargs["prompt"]
+
+    assert "Mensagem 0" not in prompt
+    assert "Mensagem 4" not in prompt
+    assert "Mensagem 5" in prompt
+    assert "Mensagem 14" in prompt
+
+
+def test_query_preserves_chronological_history_order(dependencies):
+    pipeline = dependencies["pipeline"]
+    retrieval_service = dependencies["retrieval_service"]
+    document_repository = dependencies["document_repository"]
+    llm_service = dependencies["llm_service"]
+
+    chunk = create_chunk(1, "doc-1", 1, 0, "Trecho documental.")
+
+    retrieval_service.retrieve.return_value = [
+        Mock(chunk=chunk, score=0.90)
+    ]
+    document_repository.get_by_id.return_value = create_document(
+        "doc-1", "manual.pdf"
+    )
+    llm_service.generate.return_value = "Resposta de teste."
+
+    history = [
+        {"role": "user", "content": "Primeira mensagem"},
+        {"role": "assistant", "content": "Segunda mensagem"},
+        {"role": "user", "content": "Terceira mensagem"},
+    ]
+
+    pipeline.query(
+        "Pergunta atual",
+        conversation_history=history,
+    )
+
+    prompt = llm_service.generate.call_args.kwargs["prompt"]
+
+    first = prompt.index("Primeira mensagem")
+    second = prompt.index("Segunda mensagem")
+    third = prompt.index("Terceira mensagem")
+
+    assert first < second < third

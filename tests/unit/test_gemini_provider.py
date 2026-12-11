@@ -30,7 +30,12 @@ def test_initialization_with_injected_client(mock_client):
     assert provider.model == "gemini-3.8-flash"
 
 
-def test_initialization_without_api_key():
+def test_initialization_without_api_key(monkeypatch):
+    monkeypatch.setattr(
+        "ai.providers.gemini_provider.settings.gemini_api_key",
+        None,
+    )
+
     with pytest.raises(ConfigurationError):
         GeminiProvider(api_key=None)
 

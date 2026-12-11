@@ -1,4 +1,3 @@
-
 import streamlit as st
 
 from core.exceptions import ConfigurationError, ProviderError
@@ -16,6 +15,10 @@ def render() -> None:
     # Inicializa o histórico da conversa.
     if "assistant_messages" not in st.session_state:
         st.session_state.assistant_messages = []
+
+    if st.button("Nova conversa", icon=":material/add_comment:"):
+        st.session_state.assistant_messages = []
+        st.rerun()
 
     # Exibe o histórico existente.
     for message in st.session_state.assistant_messages:
@@ -58,45 +61,53 @@ def render() -> None:
     with st.chat_message("assistant"), st.spinner(
             "Consultando a base de conhecimento..."
     ):
-            try:
-                pipeline = get_rag_pipeline()
-                response = pipeline.query(question=question)
+        try:
+            pipeline = get_rag_pipeline()
 
-                st.markdown(response.answer)
+            conversation_history = (
+                st.session_state.assistant_messages[:-1]
+            )
 
-                if response.sources:
-                    with st.expander("Fontes consultadas"):
-                        for source in response.sources:
-                            st.markdown(
-                                f"**[{source.reference_id}] "
-                                f"{source.filename}**"
-                            )
-                            st.caption(
-                                f"Página: {source.page_number} | "
-                                f"Trecho: {source.chunk_index} | "
-                                f"Similaridade: {source.score:.4f}"
-                            )
+            response = pipeline.query(
+                question=question,
+                conversation_history=conversation_history,
+            )
 
-                st.session_state.assistant_messages.append(
-                    {
-                        "role": "assistant",
-                        "content": response.answer,
-                        "sources": response.sources,
-                    }
-                )
+            st.markdown(response.answer)
 
-            except ConfigurationError:
-                error_message = (
-                    "O provedor de IA não está configurado. "
-                    "Verifique a chave de API do Gemini no arquivo "
-                    "`.env`."
-                )
-                st.error(error_message)
+            if response.sources:
+                with st.expander("Fontes consultadas"):
+                    for source in response.sources:
+                        st.markdown(
+                            f"**[{source.reference_id}] "
+                            f"{source.filename}**"
+                        )
+                        st.caption(
+                            f"Página: {source.page_number} | "
+                            f"Trecho: {source.chunk_index} | "
+                            f"Similaridade: {source.score:.4f}"
+                        )
 
-            except ProviderError:
-                error_message = (
-                    "Não foi possível gerar a resposta utilizando "
-                    "o provedor de IA. Verifique sua conexão e "
-                    "a configuração do Gemini."
-                )
-                st.error(error_message)
+            st.session_state.assistant_messages.append(
+                {
+                    "role": "assistant",
+                    "content": response.answer,
+                    "sources": response.sources,
+                }
+            )
+
+        except ConfigurationError:
+            error_message = (
+                "O provedor de IA não está configurado. "
+                "Verifique a chave de API do Gemini no arquivo "
+                "`.env`."
+            )
+            st.error(error_message)
+
+        except ProviderError:
+            error_message = (
+                "Não foi possível gerar a resposta utilizando "
+                "o provedor de IA. Verifique sua conexão e "
+                "a configuração do Gemini."
+            )
+            st.error(error_message)

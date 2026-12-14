@@ -241,3 +241,6 @@ data/*
 chroma/
 chroma_db/
 vectorstore/
+
+# Relatórios locais de avaliação
+tests/evaluation/results/

@@ -60,6 +60,7 @@ def test_generate_success(provider, mock_client):
     mock_client.interactions.create.assert_called_once_with(
         model="gemini-3.8-flash",
         input="Pergunta de teste.",
+        timeout=120.0,
     )
 
 
@@ -79,6 +80,7 @@ def test_generate_with_system_prompt(provider, mock_client):
         model="gemini-3.8-flash",
         input="Explique o funcionamento de um resistor.",
         system_instruction="Responda de maneira didática.",
+        timeout=120.0,
     )
 
 

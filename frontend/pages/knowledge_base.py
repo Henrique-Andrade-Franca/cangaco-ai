@@ -221,8 +221,17 @@ def render() -> None:
                         "Consulte os registros da aplicação."
                     )
 
-    except Exception:
+    except CangacoAIError as exc:
         logger.exception(
             "Falha ao carregar documentos da base de conhecimento."
         )
-        st.error("Não foi possível carregar a lista de documentos.")
+        st.error(str(exc))
+
+    except Exception:
+        logger.exception(
+            "Erro inesperado ao carregar documentos da base de conhecimento."
+        )
+        st.error(
+            "Não foi possível carregar a lista de documentos. "
+            "Consulte os registros da aplicação."
+        )

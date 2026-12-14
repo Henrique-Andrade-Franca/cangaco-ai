@@ -57,7 +57,6 @@ class EmbeddingService:
 
         try:
             model = self._get_model()
-
             embeddings = model.encode(
                 prepared_texts,
                 batch_size=self.batch_size,
@@ -68,10 +67,10 @@ class EmbeddingService:
 
             return embeddings.tolist()
 
-        except Exception as exc:
-            if isinstance(exc, ProviderError):
-                raise
+        except ProviderError:
+            raise
 
+        except Exception as exc:
             raise ProviderError(
                 f"Falha ao gerar embeddings dos documentos: {exc}"
             ) from exc
@@ -86,7 +85,6 @@ class EmbeddingService:
 
         try:
             model = self._get_model()
-
             embeddings = model.encode(
                 [prepared_query],
                 convert_to_numpy=True,
@@ -96,10 +94,10 @@ class EmbeddingService:
 
             return embeddings[0].tolist()
 
-        except Exception as exc:
-            if isinstance(exc, ProviderError):
-                raise
+        except ProviderError:
+            raise
 
+        except Exception as exc:
             raise ProviderError(
                 f"Falha ao gerar embedding da consulta: {exc}"
             ) from exc

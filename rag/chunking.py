@@ -32,9 +32,24 @@ def split_text_into_chunks(
             continue
 
         chunk_index = 0
+        starts = list(range(0, len(text), step))
+        merge_final_tail = False
 
-        for start in range(0, len(text), step):
-            chunk_text = text[start:start + chunk_size].strip()
+        if len(starts) > 1:
+            final_start = starts[-1]
+            new_content_size = len(text) - final_start - chunk_overlap
+
+            if new_content_size < chunk_overlap:
+                starts.pop()
+                merge_final_tail = True
+
+        for index, start in enumerate(starts):
+            if merge_final_tail and index == len(starts) - 1:
+                chunk_text = text[start:]
+            else:
+                chunk_text = text[start:start + chunk_size]
+
+            chunk_text = chunk_text.strip()
 
             if chunk_text:
                 chunks.append({

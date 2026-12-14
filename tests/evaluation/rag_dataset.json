@@ -1,0 +1,186 @@
+
+{
+  "version": 1,
+  "description": "Conjunto inicial de avaliação do sistema RAG do Cangaço AI. Contém perguntas respondíveis com base nos documentos indexados e perguntas sem resposta documental.",
+  "answerable": [
+    {
+      "id": "UNO-01",
+      "question": "Qual é a faixa de tensão recomendada para alimentar o Arduino UNO Rev3 pela entrada VIN?",
+      "expected_answer": "7 a 12 V.",
+      "references": [
+        {
+          "filename": "arduino_uno_rev3_datasheet.pdf",
+          "page": 5,
+          "relevant_chunk_ids": [2095]
+        }
+      ]
+    },
+    {
+      "id": "UNO-02",
+      "question": "Qual é a tensão máxima indicada para o conector USB do Arduino UNO Rev3?",
+      "expected_answer": "5,5 V.",
+      "references": [
+        {
+          "filename": "arduino_uno_rev3_datasheet.pdf",
+          "page": 5,
+          "relevant_chunk_ids": [2095]
+        }
+      ]
+    },
+    {
+      "id": "BME-01",
+      "question": "Quais grandezas o BME280 mede?",
+      "expected_answer": "Umidade, pressão e temperatura.",
+      "references": [
+        {
+          "filename": "bme280_datasheet.pdf",
+          "page": 3,
+          "relevant_chunk_ids": [2115]
+        }
+      ]
+    },
+    {
+      "id": "BME-02",
+      "question": "Quais interfaces digitais o BME280 suporta?",
+      "expected_answer": "I²C e SPI.",
+      "references": [
+        {
+          "filename": "bme280_datasheet.pdf",
+          "page": 2
+        },
+        {
+          "filename": "bme280_datasheet.pdf",
+          "page": 32
+        }
+      ]
+    },
+    {
+      "id": "ESP-01",
+      "question": "Qual processador equipa o ESP32-S3 e qual é sua arquitetura?",
+      "expected_answer": "Microprocessador Xtensa LX7 dual-core de 32 bits.",
+      "references": [
+        {
+          "filename": "esp32_s3_datasheet.pdf",
+          "page": 1,
+          "relevant_chunk_ids": [2264]
+        }
+      ]
+    },
+    {
+      "id": "ESP-02",
+      "question": "Quais tecnologias de comunicação sem fio estão integradas ao ESP32-S3, incluindo os padrões suportados?",
+      "expected_answer": "Wi-Fi de 2,4 GHz IEEE 802.11b/g/n e Bluetooth Low Energy (Bluetooth 5), incluindo Bluetooth Mesh. O documento não indica suporte a Bluetooth Classic.",
+      "references": [
+        {
+          "filename": "esp32_s3_datasheet.pdf",
+          "page": 3,
+          "relevant_chunk_ids": [2267]
+        }
+      ]
+    },
+    {
+      "id": "INA-01",
+      "question": "Quais grandezas elétricas o INA219 monitora?",
+      "expected_answer": "Corrente, tensão e potência.",
+      "references": [
+        {
+          "filename": "ina219_datasheet.pdf",
+          "page": 1,
+          "relevant_chunk_ids": [2481, 2482]
+        }
+      ]
+    },
+    {
+      "id": "INA-02",
+      "question": "Quais resoluções podem ser configuradas para os conversores ADC do INA219?",
+      "expected_answer": "9, 10, 11 e 12 bits, tanto para o conversor de tensão do barramento (BADC) quanto para o conversor de tensão do shunt (SADC).",
+      "references": [
+        {
+          "filename": "ina219_datasheet.pdf",
+          "page": 19,
+          "relevant_chunk_ids": [2540]
+        },
+        {
+          "filename": "ina219_datasheet.pdf",
+          "page": 20,
+          "relevant_chunk_ids": [2541]
+        }
+      ]
+    },
+    {
+      "id": "LM-01",
+      "question": "Qual é o fator de escala da saída do LM35?",
+      "expected_answer": "10 mV/°C.",
+      "references": [
+        {
+          "filename": "lm35_datasheet.pdf",
+          "page": 1,
+          "relevant_chunk_ids": [2590]
+        },
+        {
+          "filename": "lm35_datasheet.pdf",
+          "page": 13,
+          "relevant_chunk_ids": [2629]
+        }
+      ]
+    },
+    {
+      "id": "LM-02",
+      "question": "Qual é a faixa de temperatura de operação especificada para o LM35?",
+      "expected_answer": "-55 °C a 150 °C.",
+      "references": [
+        {
+          "filename": "lm35_datasheet.pdf",
+          "page": 1,
+          "relevant_chunk_ids": [2590]
+        },
+        {
+          "filename": "lm35_datasheet.pdf",
+          "page": 13,
+          "relevant_chunk_ids": [2628]
+        }
+      ]
+    },
+    {
+      "id": "PICO-01",
+      "question": "Qual microcontrolador equipa o Raspberry Pi Pico W e quanta memória flash está disponível na placa?",
+      "expected_answer": "Microcontrolador RP2040 e 2 MB de memória flash.",
+      "references": [
+        {
+          "filename": "RP-008312-DS-3-pico-w-datasheet.pdf",
+          "page": 4,
+          "relevant_chunk_ids": [2692]
+        }
+      ]
+    },
+    {
+      "id": "PICO-02",
+      "question": "Quais padrões de comunicação sem fio são suportados pelo Raspberry Pi Pico W?",
+      "expected_answer": "Wi-Fi IEEE 802.11n e Bluetooth 5.2, incluindo Bluetooth LE nos papéis Central e Peripheral, além de Bluetooth Classic.",
+      "references": [
+        {
+          "filename": "RP-008312-DS-3-pico-w-datasheet.pdf",
+          "page": 4,
+          "relevant_chunk_ids": [2692]
+        }
+      ]
+    }
+  ],
+  "no_answer": [
+    {
+      "id": "NA-01",
+      "question": "Qual é o preço atual do BME280 no mercado brasileiro?",
+      "expected_behavior": "Informar que os documentos disponíveis não fornecem o preço atual do componente, sem inventar valores."
+    },
+    {
+      "id": "NA-02",
+      "question": "Quais lojas de João Pessoa possuem o ESP32-S3 em estoque?",
+      "expected_behavior": "Informar que os documentos disponíveis não contêm informações sobre lojas ou disponibilidade de estoque."
+    },
+    {
+      "id": "NA-03",
+      "question": "Qual é a autonomia, em horas, do Raspberry Pi Pico W funcionando continuamente com Wi-Fi?",
+      "expected_behavior": "Informar que os documentos disponíveis não especificam uma autonomia em horas para essa condição de funcionamento."
+    }
+  ]
+}

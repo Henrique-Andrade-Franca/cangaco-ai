@@ -1,0 +1,27 @@
+[
+  {
+    "product": {
+      "manufacturer": "Fabricante fictício",
+      "part_number": "TESTE-001",
+      "category": "Memória RAM",
+      "description": "Registro fictício para testes de interface e pesquisa.",
+      "documents": [
+        "https://example.com/teste-001"
+      ]
+    },
+    "store": {
+      "name": "Loja fictícia",
+      "address": "Endereço fictício",
+      "city": "João Pessoa",
+      "state": "PB",
+      "opening_hours": {
+        "segunda a sexta": "09:00–18:00"
+      }
+    },
+    "unit_price": "249.90",
+    "available_quantity": 3,
+    "checked_at": "2026-12-17T10:00:00-03:00",
+    "source": "fixture de teste",
+    "payment_condition": "Não informada"
+  }
+]

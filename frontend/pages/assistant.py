@@ -1,14 +1,80 @@
+
 import streamlit as st
+import streamlit.components.v1 as components
 
 from core.exceptions import ConfigurationError, ProviderError
 from frontend.components import render_page_header
 from frontend.services import get_rag_pipeline
 
 
+def render_sources(sources: list) -> None:
+    """Renderiza as fontes utilizadas na geração da resposta."""
+
+    if not sources:
+        return
+
+    with st.expander("Fontes consultadas"):
+        for source in sources:
+            st.markdown(
+                f"**[{source.reference_id}] {source.filename}**"
+            )
+            st.caption(
+                f"Página: {source.page_number} | "
+                f"Trecho: {source.chunk_index} | "
+                f"Similaridade: {source.score:.4f}"
+            )
+
+
+def render_message(message: dict) -> None:
+    """Renderiza uma mensagem e suas respectivas fontes."""
+
+    with st.chat_message(message["role"]):
+        if message.get("is_error"):
+            st.error(message["content"])
+        else:
+            st.markdown(message["content"])
+
+        render_sources(message.get("sources"))
+
+def scroll_to_bottom() -> None:
+    """Rola a página até a interação mais recente."""
+
+    if "assistant_scroll_counter" not in st.session_state:
+        st.session_state.assistant_scroll_counter = 0
+
+    st.session_state.assistant_scroll_counter += 1
+
+    counter = st.session_state.assistant_scroll_counter
+
+    components.html(
+        f"""
+        <script>
+            const scrollVersion = {counter};
+
+            setTimeout(() => {{
+                const main = window.parent.document.querySelector(
+                    '[data-testid="stMain"]'
+                );
+
+                if (main) {{
+                    main.scrollTo({{
+                        top: main.scrollHeight,
+                        behavior: "smooth"
+                    }});
+                }}
+            }}, 150);
+        </script>
+        """,
+        height=0,
+        width=0,
+    )
+
 def render() -> None:
     render_page_header(
         title="Assistente de IA",
-        description="Assistente técnico do projeto Cangaço no Espaço.",
+        description=(
+            "Assistente técnico do projeto Cangaço no Espaço."
+        ),
         icon="🤖",
     )
 
@@ -16,98 +82,125 @@ def render() -> None:
     if "assistant_messages" not in st.session_state:
         st.session_state.assistant_messages = []
 
-    if st.button("Nova conversa", icon=":material/add_comment:"):
-        st.session_state.assistant_messages = []
-        st.rerun()
-
-    # Exibe o histórico existente.
-    for message in st.session_state.assistant_messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
-
-            if message.get("sources"):
-                with st.expander("Fontes consultadas"):
-                    for source in message["sources"]:
-                        st.markdown(
-                            f"**[{source.reference_id}] "
-                            f"{source.filename}**"
-                        )
-                        st.caption(
-                            f"Página: {source.page_number} | "
-                            f"Trecho: {source.chunk_index} | "
-                            f"Similaridade: {source.score:.4f}"
-                        )
-
-    # Campo de entrada da pergunta.
-    question = st.chat_input(
-        "Digite sua pergunta técnica..."
+    # Contêiner único para tod0 o historico
+    # A altura fixa habilita a rolagem interna.
+    # O autoscroll acompanha automaticamente novas mensagens.
+    messages_container = st.container(
+        key="assistant-messages",
+        autoscroll=True,
     )
+
+    # Renderiza as mensagens anteriores.
+    with messages_container:
+        for message in st.session_state.assistant_messages:
+            render_message(message)
+
+    # Compositor fixado ao rodapé.
+    with st.bottom:
+        with st.container(key="assistant-composer"):
+            new_chat_col, input_col = st.columns(
+                [1.25, 5],
+                vertical_alignment="bottom",
+            )
+
+            with new_chat_col:
+                if st.button(
+                    "Nova conversa",
+                    icon=":material/add_comment:",
+                    key="new-assistant-conversation",
+                    use_container_width=True,
+                    help="Limpar o histórico da conversa atual",
+                ):
+                    st.session_state.assistant_messages = []
+                    st.rerun()
+
+            with input_col:
+                question = st.chat_input(
+                    "Digite sua pergunta técnica...",
+                    key="assistant-chat-input",
+                )
 
     if not question:
         return
 
-    # Registra e exibe a pergunta do usuário.
-    st.session_state.assistant_messages.append(
-        {
-            "role": "user",
-            "content": question,
-        }
-    )
+    # Registra a pergunta do usuário.
+    user_message = {
+        "role": "user",
+        "content": question,
+    }
 
-    with st.chat_message("user"):
-        st.markdown(question)
+    st.session_state.assistant_messages.append(user_message)
 
-    # Processa a pergunta utilizando o pipeline RAG.
-    with st.chat_message("assistant"), st.spinner(
-            "Consultando a base de conhecimento..."
-    ):
-        try:
-            pipeline = get_rag_pipeline()
+    # Adiciona a pergunta ao mesmo contêiner do histórico.
+    with messages_container:
+        render_message(user_message)
+        scroll_to_bottom()
 
-            conversation_history = (
-                st.session_state.assistant_messages[:-1]
-            )
+        # Abre o bloco da IA antes de iniciar o processamento.
+        with st.chat_message("assistant"):
+            try:
+                with st.spinner(
+                    "Consultando a base de conhecimento..."
+                ):
+                    pipeline = get_rag_pipeline()
 
-            response = pipeline.query(
-                question=question,
-                conversation_history=conversation_history,
-            )
+                    # Exclui a pergunta atual do histórico enviado
+                    # como contexto, pois ela já é passada separadamente.
+                    conversation_history = (
+                        st.session_state.assistant_messages[:-1]
+                    )
 
-            st.markdown(response.answer)
+                    response = pipeline.query(
+                        question=question,
+                        conversation_history=conversation_history,
+                    )
 
-            if response.sources:
-                with st.expander("Fontes consultadas"):
-                    for source in response.sources:
-                        st.markdown(
-                            f"**[{source.reference_id}] "
-                            f"{source.filename}**"
-                        )
-                        st.caption(
-                            f"Página: {source.page_number} | "
-                            f"Trecho: {source.chunk_index} | "
-                            f"Similaridade: {source.score:.4f}"
-                        )
+                # Apresenta a resposta.
+                st.markdown(response.answer)
 
-            st.session_state.assistant_messages.append(
-                {
-                    "role": "assistant",
-                    "content": response.answer,
-                    "sources": response.sources,
-                }
-            )
+                # Apresenta as fontes consultadas.
+                render_sources(response.sources)
 
-        except ConfigurationError:
-            error_message = (
-                "O provedor de IA não está configurado. "
-                "Verifique a chave de API do Gemini no arquivo "
-                "`.env`."
-            )
-            st.error(error_message)
+                # Armazena a resposta no histórico.
+                st.session_state.assistant_messages.append(
+                    {
+                        "role": "assistant",
+                        "content": response.answer,
+                        "sources": response.sources,
+                    }
+                )
 
-        except ProviderError:
-            error_message = (
-                "Não foi possível gerar a resposta utilizando "
-                "o provedor de IA. Verifique sua conexão e "
-                "a configuração do Gemini."
-            )
-            st.error(error_message)
+            except ConfigurationError:
+                error_message = (
+                    "O provedor de IA não está configurado. "
+                    "Verifique a chave de API do Gemini no arquivo `.env`."
+                )
+
+                st.error(error_message)
+
+                st.session_state.assistant_messages.append(
+                    {
+                        "role": "assistant",
+                        "content": error_message,
+                        "is_error": True,
+                    }
+                )
+
+            except ProviderError:
+                error_message = (
+                    "Não foi possível gerar a resposta utilizando "
+                    "o provedor de IA. Verifique sua conexão e "
+                    "tente novamente."
+                )
+
+                st.error(error_message)
+
+                st.session_state.assistant_messages.append(
+                    {
+                        "role": "assistant",
+                        "content": error_message,
+                        "is_error": True,
+                    }
+                )
+
+    scroll_to_bottom()

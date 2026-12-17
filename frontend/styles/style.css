@@ -1,39 +1,752 @@
+/* =========================================================
+   CANGAÇO AI — DESIGN SYSTEM
+   Identidade visual: Cangaço no Espaço
+   Tema: Dark / Purple / Moderate Neon
+   ========================================================= */
 
-/* Identidade visual Cangaço AI */
+
+/* ---------------------------------------------------------
+   1. TOKENS GLOBAIS
+   --------------------------------------------------------- */
 
 :root {
-    --primary-color: #42236F;
-    --background-color: #17151B;
-    --secondary-background: #24212A;
-    --text-color: #FFFFFF;
+    color-scheme: dark;
+
+    --color-background: #171020;
+    --color-background-soft: #1C1428;
+
+    --color-surface: #21152F;
+    --color-surface-raised: #2A1C3B;
+    --color-surface-hover: #35234A;
+
+    --color-primary: #59358A;
+    --color-primary-hover: #7049A5;
+
+    --color-accent: #A978D5;
+    --color-accent-light: #C49AEF;
+    --color-neon: #D9B8FF;
+
+    --color-text: #F7F3FA;
+    --color-text-secondary: #C7BBD4;
+    --color-text-muted: #9585A5;
+
+    --color-border: #453454;
+    --color-border-highlight: #76549B;
+
+    --color-success: #83D6AD;
+    --color-warning: #EBC77D;
+    --color-error: #F08D9B;
+
+    --radius-small: 8px;
+    --radius-medium: 14px;
+    --radius-large: 20px;
+
+    --shadow-soft:
+        0 8px 24px rgba(0, 0, 0, 0.18);
+
+    --shadow-neon:
+        0 0 14px rgba(169, 120, 213, 0.16);
+
+    --transition-fast: 160ms ease;
 }
 
-/* Fundo principal */
+
+/* ---------------------------------------------------------
+   2. FUNDO E ESTRUTURA PRINCIPAL
+   --------------------------------------------------------- */
+
 .stApp {
-    background-color: var(--background-color);
-    color: var(--text-color);
+    background:
+        radial-gradient(
+            ellipse at 85% 0%,
+            rgba(89, 53, 138, 0.13),
+            transparent 38%
+        ),
+        var(--color-background);
+
+    color: var(--color-text);
 }
 
-/* Barra lateral */
+[data-testid="stAppViewContainer"] {
+    background: transparent;
+}
+
+[data-testid="stHeader"] {
+    background: rgba(23, 16, 32, 0.82);
+}
+
+[data-testid="stMain"] {
+    background: transparent;
+}
+
+[data-testid="stMainBlockContainer"] {
+    width: 100%;
+    max-width: none;
+
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+
+    padding-left: clamp(1.25rem, 3vw, 3.5rem);
+    padding-right: clamp(1.25rem, 3vw, 3.5rem);
+}
+
+
+/* ---------------------------------------------------------
+   3. SIDEBAR
+   --------------------------------------------------------- */
+
 [data-testid="stSidebar"] {
-    background-color: var(--secondary-background);
+    background:
+        linear-gradient(
+            180deg,
+            #21152F 0%,
+            #1B1425 100%
+        );
+
+    border-right: 1px solid rgba(169, 120, 213, 0.18);
 }
 
-/* Botões */
-.stButton > button {
-    background-color: var(--primary-color);
-    color: white;
-    border: none;
-    border-radius: 8px;
+[data-testid="stSidebar"] > div:first-child {
+    background: transparent;
 }
 
-.stButton > button:hover {
-    background-color: #59358A;
-    color: white;
-    border: none;
+[data-testid="stSidebarContent"] {
+    padding-top: 0.01rem;
+    padding-bottom: 1.5rem;
 }
 
-/* Divisores */
+.st-key-sidebar-brand {
+    padding: 0.75rem 0.5rem 1rem;
+    text-align: center;
+}
+
+.st-key-sidebar-brand img {
+    border-radius: 50%;
+    border: 1px solid rgba(196, 154, 239, 0.35);
+
+    box-shadow:
+        0 0 18px rgba(169, 120, 213, 0.16);
+}
+
+.sidebar-brand-title {
+    margin-top: 0.9rem;
+
+    color: var(--color-text);
+
+    font-size: 1.35rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+}
+
+.sidebar-brand-caption {
+    margin-top: 0.3rem;
+
+    color: var(--color-text-muted);
+
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.sidebar-section-label {
+    margin: 0.4rem 0 0.7rem 0.3rem;
+
+    color: var(--color-text-muted);
+
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+}
+
+.sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    color: var(--color-text-secondary);
+    font-size: 0.78rem;
+}
+
+.sidebar-status-dot {
+    width: 8px;
+    height: 8px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    background: var(--color-success);
+
+    box-shadow:
+        0 0 8px rgba(131, 214, 173, 0.45);
+}
+
+.sidebar-version {
+    margin-left: auto;
+    color: var(--color-text-muted);
+    font-size: 0.72rem;
+}
+
+
+/* Navegação lateral */
+
+[data-testid="stSidebar"] [data-testid="stRadio"] {
+    gap: 0.35rem;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    padding: 0.65rem 0.8rem;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-small);
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    background: rgba(169, 120, 213, 0.10);
+    border-color: rgba(169, 120, 213, 0.20);
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(
+    input:checked
+) {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(112, 73, 165, 0.30),
+            rgba(112, 73, 165, 0.08)
+        );
+
+    border-color: rgba(196, 154, 239, 0.35);
+
+    box-shadow:
+        inset 3px 0 0 var(--color-accent);
+}
+
+
+/* ---------------------------------------------------------
+   4. TIPOGRAFIA E HIERARQUIA
+   --------------------------------------------------------- */
+
+.stApp,
+.stApp p,
+.stApp label,
+.stApp input,
+.stApp textarea {
+    color: var(--color-text);
+}
+
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4 {
+    color: var(--color-text);
+
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.stApp h1 {
+    letter-spacing: -0.035em;
+}
+
+.stApp [data-testid="stCaptionContainer"] {
+    color: var(--color-text-muted);
+}
+
+.stApp a {
+    color: var(--color-accent-light);
+}
+
+.stApp a:hover {
+    color: var(--color-neon);
+}
+
+
+/* ---------------------------------------------------------
+   5. CABEÇALHOS DAS PÁGINAS
+   --------------------------------------------------------- */
+
+.st-key-page-header {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.st-key-page-header h1 {
+    margin-bottom: 0.35rem;
+}
+
+.st-key-page-header [data-testid="stCaptionContainer"] {
+    font-size: 0.95rem;
+}
+
+
+/* ---------------------------------------------------------
+   6. CARDS E CONTAINERS
+   --------------------------------------------------------- */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(42, 28, 59, 0.56);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+
+    box-shadow: var(--shadow-soft);
+
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+[data-testid="stVerticalBlockBorderWrapper"]:hover {
+    border-color: rgba(169, 120, 213, 0.48);
+
+    box-shadow:
+        var(--shadow-soft),
+        var(--shadow-neon);
+}
+
+.st-key-info-card {
+    min-height: 150px;
+}
+
+
+/* ---------------------------------------------------------
+   7. BOTÕES
+   --------------------------------------------------------- */
+
+.stButton > button,
+.stDownloadButton > button {
+    min-height: 2.65rem;
+
+    padding: 0.55rem 1rem;
+
+    border: 1px solid var(--color-border-highlight);
+    border-radius: var(--radius-small);
+
+    background: var(--color-surface-raised);
+
+    color: var(--color-text);
+
+    font-weight: 600;
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background: var(--color-surface-hover);
+
+    border-color: var(--color-accent);
+
+    color: var(--color-text);
+
+    box-shadow:
+        0 0 12px rgba(169, 120, 213, 0.20);
+}
+
+.stButton > button:active,
+.stDownloadButton > button:active {
+    transform: translateY(1px);
+}
+
+.stButton > button:focus-visible,
+.stDownloadButton > button:focus-visible {
+    outline: 2px solid var(--color-neon);
+    outline-offset: 3px;
+}
+
+
+/* Botões primários */
+
+.stButton > button[kind="primary"],
+.stDownloadButton > button[kind="primary"] {
+    background:
+        linear-gradient(
+            135deg,
+            #7049A5,
+            #59358A
+        );
+
+    border-color: var(--color-accent);
+
+    box-shadow:
+        0 3px 12px rgba(112, 73, 165, 0.20);
+}
+
+.stButton > button[kind="primary"]:hover {
+    background:
+        linear-gradient(
+            135deg,
+            #8058B5,
+            #67419A
+        );
+
+    box-shadow:
+        0 0 16px rgba(169, 120, 213, 0.30);
+}
+
+
+/* ---------------------------------------------------------
+   8. CAMPOS DE ENTRADA
+   --------------------------------------------------------- */
+
+.stTextInput input,
+.stTextArea textarea,
+.stNumberInput input,
+.stSelectbox [data-baseweb="select"],
+.stMultiSelect [data-baseweb="select"] {
+    background-color: var(--color-surface) !important;
+
+    border-color: var(--color-border) !important;
+
+    border-radius: var(--radius-small) !important;
+
+    color: var(--color-text) !important;
+}
+
+.stTextInput input:focus,
+.stTextArea textarea:focus,
+.stNumberInput input:focus {
+    border-color: var(--color-accent) !important;
+
+    box-shadow:
+        0 0 0 1px var(--color-accent),
+        0 0 12px rgba(169, 120, 213, 0.12) !important;
+}
+
+
+/* ---------------------------------------------------------
+   9. UPLOAD DE DOCUMENTOS
+   --------------------------------------------------------- */
+
+[data-testid="stFileUploader"] section {
+    background: rgba(42, 28, 59, 0.42);
+
+    border: 1px dashed var(--color-border-highlight);
+    border-radius: var(--radius-medium);
+
+    transition:
+        border-color var(--transition-fast),
+        background var(--transition-fast);
+}
+
+[data-testid="stFileUploader"] section:hover {
+    background: rgba(89, 53, 138, 0.12);
+
+    border-color: var(--color-accent);
+}
+
+
+/* ---------------------------------------------------------
+   10. CHAT
+   --------------------------------------------------------- */
+
+[data-testid="stChatMessage"] {
+    padding: 1rem 1.15rem;
+
+    border: 1px solid rgba(118, 84, 155, 0.22);
+    border-radius: var(--radius-medium);
+
+    background: rgba(42, 28, 59, 0.36);
+
+    margin-bottom: 0.85rem;
+}
+
+[data-testid="stChatInput"] {
+    background: var(--color-surface);
+
+    border: 1px solid var(--color-border-highlight);
+    border-radius: var(--radius-medium);
+
+    box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.20),
+        0 0 12px rgba(169, 120, 213, 0.08);
+}
+
+[data-testid="stChatInput"]:focus-within {
+    border-color: var(--color-accent);
+
+    box-shadow:
+        0 0 0 1px var(--color-accent),
+        0 0 16px rgba(169, 120, 213, 0.16);
+}
+
+
+/* ---------------------------------------------------------
+   11. TABELAS E DATAFRAMES
+   --------------------------------------------------------- */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+
+    overflow: hidden;
+}
+
+
+/* ---------------------------------------------------------
+   12. EXPANDERS E ALERTAS
+   --------------------------------------------------------- */
+
+[data-testid="stExpander"] {
+    border-color: var(--color-border);
+    border-radius: var(--radius-small);
+}
+
+[data-testid="stAlert"] {
+    border-radius: var(--radius-small);
+}
+
+
+/* ---------------------------------------------------------
+   13. DIVISORES
+   --------------------------------------------------------- */
+
 hr {
-    border-color: #494250;
+    border-color: var(--color-border);
+    opacity: 0.8;
+}
+
+
+/* ---------------------------------------------------------
+   14. RESPONSIVIDADE
+   --------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 1.5rem;
+        padding-bottom: 2rem;
+
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    .st-key-page-header {
+        margin-bottom: 1.25rem;
+    }
+}
+
+
+@media (max-width: 640px) {
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 1rem;
+        padding-bottom: 1.5rem;
+
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+    }
+
+    .stApp h1 {
+        font-size: 1.75rem;
+    }
+
+    .stApp h2 {
+        font-size: 1.4rem;
+    }
+
+    .stApp h3 {
+        font-size: 1.15rem;
+    }
+
+    [data-testid="stChatMessage"] {
+        padding: 0.8rem;
+    }
+
+    .stButton > button {
+        width: 100%;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   15. ACESSIBILIDADE E MOVIMENTO
+   --------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+
+/* =========================================================
+   CANGAÇO AI — ASSISTENTE
+   Histórico, mensagens, fontes e compositor
+   ========================================================= */
+
+/* Histórico da conversa */
+
+.st-key-assistant-messages {
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 1rem;
+}
+
+.st-key-assistant-messages [data-testid="stChatMessage"] {
+    width: 100%;
+    margin-bottom: 1rem;
+    padding: 1.15rem 1.3rem;
+
+    background: rgba(42, 28, 59, 0.48);
+    border: 1px solid rgba(118, 84, 155, 0.28);
+    border-radius: 16px;
+
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+}
+
+.st-key-assistant-messages
+[data-testid="stChatMessage"]:hover {
+    border-color: rgba(169, 120, 213, 0.48);
+    box-shadow: var(--shadow-neon);
+}
+
+/* Diferenciação entre usuário e IA */
+
+.st-key-assistant-messages
+[data-testid="stChatMessage"]:has(
+    [data-testid="chatAvatarIcon-user"]
+) {
+    background: rgba(89, 53, 138, 0.15);
+}
+
+.st-key-assistant-messages
+[data-testid="stChatMessage"]:has(
+    [data-testid="chatAvatarIcon-assistant"]
+) {
+    background: rgba(42, 28, 59, 0.58);
+}
+
+/* Fontes consultadas */
+
+.st-key-assistant-messages
+[data-testid="stExpander"] {
+    margin-top: 0.8rem;
+
+    background: rgba(23, 16, 32, 0.45);
+    border: 1px solid rgba(118, 84, 155, 0.32);
+    border-radius: 10px;
+}
+
+/* Mensagens de erro */
+
+.st-key-assistant-messages
+[data-testid="stAlert"] {
+    border: 1px solid rgba(240, 141, 155, 0.28);
+    border-radius: 10px;
+    background: rgba(100, 35, 48, 0.24);
+}
+
+/* Compositor fixado ao rodapé */
+
+.st-key-assistant-composer {
+    padding: 0.75rem 0 0.5rem;
+    background: rgba(23, 16, 32, 0.96);
+    border-top: 1px solid var(--color-border);
+}
+
+/* Campo de mensagem */
+
+[data-testid="stChatInput"] {
+    width: 100%;
+    background: var(--color-surface);
+
+    border: 1px solid var(--color-border-highlight);
+    border-radius: var(--radius-medium);
+
+    box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.20),
+        0 0 12px rgba(169, 120, 213, 0.08);
+}
+
+[data-testid="stChatInput"]:focus-within {
+    border-color: var(--color-neon);
+
+    box-shadow:
+        0 0 0 1px var(--color-accent),
+        0 0 16px rgba(169, 120, 213, 0.16);
+}
+
+/* Botão Nova conversa */
+
+.st-key-new-assistant-conversation button {
+    min-height: 3.2rem;
+
+    border: 1px solid rgba(169, 120, 213, 0.48);
+    border-radius: 12px;
+
+    background: rgba(89, 53, 138, 0.20);
+    color: var(--color-text);
+
+    font-weight: 600;
+
+    transition:
+        background 160ms ease,
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+}
+
+.st-key-new-assistant-conversation button:hover {
+    background: rgba(112, 73, 165, 0.32);
+    border-color: var(--color-accent);
+
+    box-shadow:
+        0 0 12px rgba(169, 120, 213, 0.22);
+}
+
+/* Responsividade */
+
+@media (max-width: 640px) {
+    .st-key-assistant-messages [data-testid="stChatMessage"] {
+        padding: 0.85rem;
+    }
+
+    .st-key-new-assistant-conversation button {
+        min-height: 2.8rem;
+        font-size: 0.82rem;
+    }
+}
+
+/* =========================================================
+   SIDEBAR — NAVEGAÇÃO COMPACTA
+   ========================================================= */
+
+/* Reduz o espaçamento entre as opções */
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {
+    gap: 0.1rem;
+}
+
+/* Compacta cada opção de navegação */
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label {
+    min-height: 2.2rem;
+    padding: 0.35rem 0.65rem;
+    margin: 0;
+
+    font-size: 0.9rem;
+}
+
+/* Reduz o espaçamento vertical dos elementos da sidebar */
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    margin-bottom: 0.01rem;
+}
+
+/* Compacta os divisores */
+[data-testid="stSidebar"] hr {
+    margin: 0.05rem 0;
 }
